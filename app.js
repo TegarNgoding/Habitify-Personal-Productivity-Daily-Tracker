@@ -1556,7 +1556,7 @@ function switchTab(tabId) {
 window.switchTab = switchTab;
 
 // ==========================================
-// 10. GLOBAL UTILS & EVENT LISTENERS 
+// 10. GLOBAL UTILS & EVENT LISTENERS
 // ==========================================
 function calculateStreak() {
   let uniqueDates = [
