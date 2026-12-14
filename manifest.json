@@ -1,0 +1,22 @@
+{
+  "name": "Habitify Dashboard",
+  "short_name": "Habitify",
+  "description": "Habits Tracker, Notes, & Trading Journal Dashboard",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

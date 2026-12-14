@@ -1,0 +1,183 @@
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Navigasi Aktif Sidebar & Mobile Bottom Bar */
+.nav-link.active {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.5);
+}
+
+.mobile-nav-link.active {
+    color: #3b82f6 !important;
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+/* Filter Pill Active State (To-Do & Tugas Sekolah) */
+.todo-filter-btn.active {
+    background-color: #059669;
+    color: #ffffff;
+}
+
+.school-filter-btn.active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+}
+
+input[type="range"]:focus {
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 99px;
+    background: #3b82f6;
+    cursor: pointer;
+    margin-top: -5px;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #60a5fa;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: #1e293b;
+    border-radius: 99px;
+}
+
+/* Diary Card */
+.sticky-note-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.95) 0%, rgba(17, 24, 39, 0.9) 100%);
+    border-color: rgba(16, 185, 129, 0.18);
+}
+
+.sticky-note-card:hover {
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+/* LIGHT MODE OVERRIDES */
+html.light,
+html.light body {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+html.light aside,
+html.light header,
+html.light nav.md\:hidden,
+html.light .bg-slate-950,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/75,
+html.light .bg-slate-950\/95,
+html.light #taskModal>div,
+html.light #schoolTaskModal>div,
+html.light #schoolTaskDetailModal>div,
+html.light #schedulerModal>div,
+html.light #noteModal>div,
+html.light #noteDetailModal>div {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+}
+
+html.light .stat-card {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+html.light .bg-slate-900,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/75,
+html.light .bg-slate-900\/70,
+html.light .bg-slate-900\/90,
+html.light select,
+html.light input,
+html.light textarea {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+    color: #0f172a !important;
+}
+
+html.light .text-slate-400 {
+    color: #475569 !important;
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80 {
+    border-color: #e2e8f0 !important;
+}
+
+html.light .sticky-note-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border-color: #bbf7d0;
+}
+
+/* Animasi & Efek Klik */
+.clickable-effect {
+    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.clickable-effect:active {
+    transform: scale(0.93);
+}
+
+@keyframes fadeSlideUp {
+    0% {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tab-content.active-tab {
+    animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tab-content.fade-out {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: all 0.18s ease-in-out;
+}

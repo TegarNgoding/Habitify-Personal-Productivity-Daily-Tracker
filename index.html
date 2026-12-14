@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#070b14">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <title>Habitify — Personal Productivity & Daily Trackerj</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            safelist: [
+                'text-amber-400', 'bg-amber-500/10', 'border-amber-500/20',
+                'text-blue-400', 'bg-blue-500/10', 'border-blue-500/20',
+                'text-indigo-400', 'bg-indigo-500/10', 'border-indigo-500/20',
+                'text-emerald-400', 'bg-emerald-500/10', 'border-emerald-500/20',
+                'text-purple-400', 'bg-purple-500/10', 'border-purple-500/20',
+                'text-rose-400', 'bg-rose-500/10', 'border-rose-500/20',
+                'text-teal-400', 'bg-teal-500/10', 'border-teal-500/20',
+                'text-slate-400', 'bg-slate-500/10', 'border-slate-500/20',
+                'bg-rose-500/20', 'bg-blue-500/20', 'text-sky-400', 'bg-sky-600/20',
+                'bg-purple-500/20', 'bg-amber-500/20'
+            ],
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-[#070b14] text-slate-100 font-sans transition-colors duration-300 antialiased selection:bg-blue-500/30">
+
+    <div class="flex h-dvh md:h-screen overflow-hidden">
+
+        <!-- SIDEBAR (DESKTOP & MOBILE DRAWER) -->
+        <aside id="sidebar"
+            class="w-64 bg-slate-950/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col justify-between fixed md:static inset-y-0 left-0 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl text-white shadow-lg shadow-blue-600/25">
+                            <i class="fa-solid fa-layer-group text-lg"></i>
+                        </div>
+                        <div>
+                            <span
+                                class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent block leading-none">Habitify</span>
+                            <span
+                                class="text-[10px] text-blue-400 font-semibold tracking-wider uppercase">Workspace</span>
+                        </div>
+                    </div>
+                    <button id="closeSidebarBtn"
+                        class="md:hidden text-slate-400 hover:text-white text-lg p-1.5 rounded-lg hover:bg-slate-900 clickable-effect">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-3 mb-2">Menu Utama</p>
+                <nav class="space-y-1.5">
+                    <a href="#" onclick="switchTab('dashboard'); closeMobileSidebar();"
+                        class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-900/90 hover:text-slate-200 transition-all duration-200 text-sm font-medium">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+                    </a>
+                    <a href="#" onclick="switchTab('activities'); closeMobileSidebar();"
+                        class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-900/90 hover:text-slate-200 transition-all duration-200 text-sm font-medium">
+                        <i class="fa-solid fa-list-check w-5 text-center"></i> Aktivitas Hari Ini
+                    </a>
+                    <a href="#" onclick="switchTab('scheduler'); closeMobileSidebar();"
+                        class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-900/90 hover:text-slate-200 transition-all duration-200 text-sm font-medium">
+                        <i class="fa-solid fa-calendar-days w-5 text-center"></i> Penjadwalan Acara
+                    </a>
+                    <a href="#" onclick="switchTab('notes'); closeMobileSidebar();"
+                        class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-900/90 hover:text-slate-200 transition-all duration-200 text-sm font-medium">
+                        <i class="fa-solid fa-book-open w-5 text-center"></i> Diary Hari Ini
+                    </a>
+                </nav>
+            </div>
+
+            <div class="p-5 border-t border-slate-800/80 space-y-3">
+                <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400 font-medium">Supabase Cloud</span>
+                        <span id="sidebarSyncText" class="text-emerald-400 font-bold">Aktif</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Sinkronisasi otomatis lintas perangkat.</p>
+                </div>
+                <div class="text-center text-[11px] text-slate-500 font-medium">
+                    Habitify v3.0 • Clean Edition
+                </div>
+            </div>
+        </aside>
+
+        <div id="sidebarOverlay"
+            class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden opacity-0 transition-opacity duration-300">
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 flex flex-col overflow-hidden min-h-0 w-full">
+            <!-- HEADER -->
+            <header
+                class="bg-slate-950/75 backdrop-blur-xl border-b border-slate-800/80 px-4 md:px-6 py-3.5 flex justify-between items-center sticky top-0 z-20 transition-colors duration-300 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button
+                        class="md:hidden text-lg text-slate-400 p-2 rounded-xl bg-slate-900 border border-slate-800 hover:text-white clickable-effect"
+                        id="mobileMenuBtn">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="currentDateText" class="text-sm md:text-base font-bold text-slate-100 truncate">Memuat
+                            Tanggal...</h1>
+                        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                            <span class="hidden sm:inline">Pukul <span id="liveClockText"
+                                    class="text-blue-400 font-mono font-semibold">00:00:00</span></span>
+                            <span class="hidden sm:inline text-slate-700">•</span>
+                            <button onclick="manualSyncCloud()" id="cloudSyncBadge"
+                                title="Klik untuk sinkronisasi manual"
+                                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors">
+                                <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span id="cloudSyncLabel">Tersinkron</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="themeToggle" title="Ganti Tema"
+                        class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm flex items-center justify-center clickable-effect shadow-sm transition-all">
+                        <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+                    </button>
+                    <input type="date" id="globalDatePicker"
+                        class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition-all">
+                    <button onclick="openModal()"
+                        class="ripple-btn bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-lg shadow-blue-600/20 clickable-effect">
+                        <i class="fa-solid fa-plus text-xs"></i> <span class="hidden sm:inline">Aktivitas</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- SCROLLABLE BODY -->
+            <div class="p-4 md:p-6 pb-24 md:pb-8 max-w-7xl w-full mx-auto space-y-6 flex-1 overflow-y-auto">
+
+                <!-- TAB DASHBOARD -->
+                <section id="tab-dashboard" class="tab-content hidden space-y-6">
+                    <!-- 1. METRIK RINGKASAN -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                        <div
+                            class="stat-card bg-gradient-to-br from-blue-950/50 via-slate-900/90 to-slate-950 border border-blue-500/20 p-4 md:p-5 rounded-2xl shadow-sm hover:shadow-lg hover:border-blue-500/40 transition-all relative overflow-hidden group">
+                            <div class="absolute -right-3 -top-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <i class="fa-solid fa-list-check text-6xl text-blue-400"></i>
+                            </div>
+                            <div class="relative z-10">
+                                <p
+                                    class="text-[10px] md:text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chart-bar"></i> Aktivitas
+                                </p>
+                                <p id="dashTotalTasks"
+                                    class="text-2xl md:text-3xl font-extrabold mt-1.5 text-slate-100">0</p>
+                                <span class="text-[11px] text-slate-400 block mt-0.5" id="dashCompletedTasks">0
+                                    Selesai</span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="stat-card bg-gradient-to-br from-indigo-950/50 via-slate-900/90 to-slate-950 border border-indigo-500/20 p-4 md:p-5 rounded-2xl shadow-sm hover:shadow-lg hover:border-indigo-500/40 transition-all relative overflow-hidden group">
+                            <div class="absolute -right-3 -top-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <i class="fa-solid fa-stopwatch text-6xl text-indigo-400"></i>
+                            </div>
+                            <div class="relative z-10">
+                                <p
+                                    class="text-[10px] md:text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-clock"></i> Produktif
+                                </p>
+                                <p id="dashProdHours"
+                                    class="text-2xl md:text-3xl font-extrabold mt-1.5 text-indigo-400">0j 0m</p>
+                                <span class="text-[11px] text-slate-400 block mt-0.5">Waktu terkumpul</span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="stat-card bg-gradient-to-br from-amber-950/40 via-slate-900/90 to-slate-950 border border-amber-500/20 p-4 md:p-5 rounded-2xl shadow-sm hover:shadow-lg hover:border-amber-500/40 transition-all relative overflow-hidden group">
+                            <div class="absolute -right-3 -top-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <i class="fa-solid fa-fire text-6xl text-amber-400"></i>
+                            </div>
+                            <div class="relative z-10">
+                                <p
+                                    class="text-[10px] md:text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt"></i> Streak Aktif
+                                </p>
+                                <p id="dashStreak" class="text-2xl md:text-3xl font-extrabold mt-1.5 text-amber-400">0
+                                    🔥</p>
+                                <span class="text-[11px] text-slate-400 block mt-0.5">Hari beruntun</span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="stat-card bg-gradient-to-br from-emerald-950/50 via-slate-900/90 to-slate-950 border border-emerald-500/20 p-4 md:p-5 rounded-2xl shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all relative overflow-hidden group">
+                            <div class="absolute -right-3 -top-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <i class="fa-solid fa-trophy text-6xl text-emerald-400"></i>
+                            </div>
+                            <div class="relative z-10">
+                                <p
+                                    class="text-[10px] md:text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chart-line"></i> Rasio Sukses
+                                </p>
+                                <p id="dashPercentage"
+                                    class="text-2xl md:text-3xl font-extrabold mt-1.5 text-emerald-400">0%</p>
+                                <div
+                                    class="w-full bg-slate-900/90 h-1.5 rounded-full mt-2.5 border border-slate-800 overflow-hidden">
+                                    <div id="dashProgressWidth"
+                                        class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-700 ease-out"
+                                        style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. WORKSPACE UTAMA: AGENDA + TUGAS SEKOLAH (KIRI) & TO-DO LIST HARIAN (KANAN) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                        <!-- KOLOM KIRI (7 KOLOM) -->
+                        <div class="lg:col-span-7 flex flex-col space-y-6">
+
+                            <!-- LIVE AGENDA TERJADWAL -->
+                            <div
+                                class="bg-slate-950/80 backdrop-blur border border-slate-800/80 p-5 md:p-6 rounded-2xl space-y-4 shadow-sm">
+                                <div class="flex justify-between items-center border-b border-slate-800/80 pb-3.5">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="flex h-2.5 w-2.5 relative">
+                                            <span
+                                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                                            <span
+                                                class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500"></span>
+                                        </span>
+                                        <h3 class="font-bold text-sm md:text-base text-slate-100">Live Agenda Terjadwal
+                                        </h3>
+                                    </div>
+                                    <button onclick="openSchedulerModal()"
+                                        class="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors">
+                                        <i class="fa-solid fa-plus"></i> Jadwal
+                                    </button>
+                                </div>
+                                <div id="liveSchedulerDisplay"
+                                    class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[240px] overflow-y-auto pr-1">
+                                </div>
+                            </div>
+
+                            <!-- TUGAS SEKOLAH (MODERN ACADEMIC MANAGER) -->
+                            <div
+                                class="bg-slate-950/80 backdrop-blur border border-slate-800/80 p-5 md:p-6 rounded-2xl space-y-4 shadow-sm">
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                                    <div class="flex items-center gap-2.5">
+                                        <div
+                                            class="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center text-blue-400">
+                                            <i class="fa-solid fa-graduation-cap text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-sm md:text-base text-slate-100 leading-tight">
+                                                Tugas Sekolah</h3>
+                                            <p class="text-[11px] text-slate-400" id="schoolTaskSummary">0 tugas aktif
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button onclick="openSchoolTaskModal()"
+                                        class="ripple-btn bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md shadow-blue-600/20 transition-all flex items-center gap-1.5 clickable-effect">
+                                        <i class="fa-solid fa-plus"></i> Tugas Baru
+                                    </button>
+                                </div>
+
+                                <!-- Filter Pill Tugas Sekolah -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div
+                                        class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800/80">
+                                        <button onclick="setSchoolFilter('all')" data-school-filter="all"
+                                            class="school-filter-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all">Semua</button>
+                                        <button onclick="setSchoolFilter('active')" data-school-filter="active"
+                                            class="school-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Aktif</button>
+                                        <button onclick="setSchoolFilter('done')" data-school-filter="done"
+                                            class="school-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Selesai</button>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 hidden sm:inline">Diurutkan berdasarkan
+                                        deadline</span>
+                                </div>
+
+                                <!-- Daftar Kartu Tugas Sekolah -->
+                                <div id="schoolTaskContainer" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KOLOM KANAN (5 KOLOM) — TO-DO LIST HARIAN MODERN -->
+                        <div
+                            class="lg:col-span-5 bg-slate-950/80 backdrop-blur border border-slate-800/80 p-5 md:p-6 rounded-2xl flex flex-col shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+                                <div class="flex items-center gap-2.5">
+                                    <div
+                                        class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                                        <i class="fa-solid fa-check-double text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-sm md:text-base text-slate-100 leading-tight">To-Do
+                                            List Harian</h3>
+                                        <p class="text-[11px] text-slate-400 font-mono" id="todoDateLabel">-</p>
+                                    </div>
+                                </div>
+                                <span id="todoProgressBadge"
+                                    class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">0/0</span>
+                            </div>
+
+                            <!-- Mini Progress Bar -->
+                            <div
+                                class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800/80">
+                                <div id="todoProgressBar"
+                                    class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-500"
+                                    style="width: 0%"></div>
+                            </div>
+
+                            <!-- Form Quick-Add Profesional -->
+                            <div class="bg-slate-900/70 border border-slate-800/90 p-3 rounded-xl space-y-2.5">
+                                <div class="flex gap-2">
+                                    <input type="text" id="todoInput"
+                                        placeholder="Apa yang ingin diselesaikan hari ini?"
+                                        class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 transition-all">
+                                    <button onclick="addTodo()"
+                                        class="clickable-effect bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition-all shrink-0">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="todoPriority"
+                                        class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-slate-300 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                        <option value="medium">🟡 Prioritas Sedang</option>
+                                        <option value="high">🔴 Prioritas Tinggi</option>
+                                        <option value="low">🔵 Prioritas Rendah</option>
+                                    </select>
+                                    <input type="time" id="todoTime" title="Target Jam (Opsional)"
+                                        class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-emerald-500">
+                                    <input type="text" id="todoTag" placeholder="Tag (mis: Pribadi)" maxlength="18"
+                                        class="flex-1 min-w-[90px] bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+
+                            <!-- Filter & Clear Action -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div
+                                    class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800/80">
+                                    <button onclick="setTodoFilter('all')" data-todo-filter="all"
+                                        class="todo-filter-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all">Semua</button>
+                                    <button onclick="setTodoFilter('active')" data-todo-filter="active"
+                                        class="todo-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Belum</button>
+                                    <button onclick="setTodoFilter('done')" data-todo-filter="done"
+                                        class="todo-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Selesai</button>
+                                </div>
+                                <button id="btnClearCompletedTodos" onclick="clearCompletedTodos()"
+                                    class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-semibold transition-colors">
+                                    <i class="fa-solid fa-broom mr-1"></i>Bersihkan
+                                </button>
+                            </div>
+
+                            <!-- Daftar To-Do -->
+                            <div id="todoListContainer" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB ACTIVITIES -->
+                <section id="tab-activities" class="tab-content hidden space-y-6">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base md:text-lg font-bold text-slate-100">Daftar Agenda & Kebiasaan</h2>
+                            <p class="text-xs text-slate-400">Kelola kebiasaan wajib dan fleksibel harianmu.</p>
+                        </div>
+                        <select id="filterCategory"
+                            class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="All">📂 Semua Kategori</option>
+                            <option value="Ibadah">🕌 Ibadah</option>
+                            <option value="Belajar">📖 Belajar</option>
+                            <option value="Bekerja">💼 Bekerja</option>
+                            <option value="Olahraga">🏋️‍♂️ Olahraga</option>
+                            <option value="Hiburan">🎮 Hiburan</option>
+                            <option value="Kesehatan">❤️ Kesehatan</option>
+                            <option value="Sosial">👥 Sosial</option>
+                            <option value="Lainnya">📌 Lainnya</option>
+                        </select>
+                    </div>
+                    <div id="activitiesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </section>
+
+                <!-- TAB SCHEDULER -->
+                <section id="tab-scheduler" class="tab-content hidden space-y-4">
+                    <div class="bg-slate-950/80 border border-slate-800 p-4 md:p-6 rounded-2xl space-y-4 shadow-sm">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                            <div>
+                                <h2 class="text-base md:text-lg font-bold text-slate-100">📅 Penjadwal Acara & Kegiatan
+                                    Khusus</h2>
+                                <p class="text-xs text-slate-400">Agenda mendadak atau jadwal penting akan tampil
+                                    otomatis di Dashboard.</p>
+                            </div>
+                            <button onclick="openSchedulerModal()"
+                                class="ripple-btn bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md clickable-effect self-start sm:self-auto">
+                                <i class="fa-solid fa-calendar-plus"></i> Buat Jadwal Baru
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto w-full rounded-xl border border-slate-800">
+                            <table class="w-full text-left text-xs md:text-sm table-auto whitespace-nowrap">
+                                <thead
+                                    class="bg-slate-900 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                                    <tr>
+                                        <th class="p-4">Tanggal</th>
+                                        <th class="p-4">Jam</th>
+                                        <th class="p-4">Nama Kegiatan</th>
+                                        <th class="p-4">Kategori</th>
+                                        <th class="p-4">Keterangan</th>
+                                        <th class="p-4 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schedulerTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB NOTES (DIARY) -->
+                <section id="tab-notes" class="tab-content hidden space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base md:text-lg font-bold text-slate-100">📝 Evaluasi & Diary Harian</h2>
+                            <p class="text-xs text-slate-400">Refleksi pencapaian dan rencana perbaikan ke depan.</p>
+                        </div>
+                        <button id="btnCreateDiary" onclick="openNoteModal()"
+                            class="ripple-btn bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md clickable-effect">
+                            <i class="fa-solid fa-file-circle-plus"></i> Tulis Diary Baru
+                        </button>
+                    </div>
+                    <div id="notesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2"></div>
+                </section>
+
+            </div>
+
+            <!-- MOBILE BOTTOM NAVIGATION -->
+            <nav
+                class="md:hidden fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 px-2 py-2 flex justify-around items-center z-30">
+                <button onclick="switchTab('dashboard')"
+                    class="mobile-nav-link flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[10px] font-semibold">
+                    <i class="fa-solid fa-chart-pie text-sm"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('activities')"
+                    class="mobile-nav-link flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[10px] font-semibold">
+                    <i class="fa-solid fa-list-check text-sm"></i>
+                    <span>Aktivitas</span>
+                </button>
+                <button onclick="switchTab('scheduler')"
+                    class="mobile-nav-link flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[10px] font-semibold">
+                    <i class="fa-solid fa-calendar-days text-sm"></i>
+                    <span>Jadwal</span>
+                </button>
+                <button onclick="switchTab('notes')"
+                    class="mobile-nav-link flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[10px] font-semibold">
+                    <i class="fa-solid fa-book-open text-sm"></i>
+                    <span>Diary</span>
+                </button>
+            </nav>
+        </main>
+    </div>
+
+    <!-- ====== MODAL TASK (AKTIVITAS) ====== -->
+    <div id="taskModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden transition-all duration-300 scale-95 opacity-0">
+        <div
+            class="bg-slate-950 border border-slate-800 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="taskModalTitle" class="text-lg font-bold text-slate-100">Tambah Aktivitas</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl clickable-effect"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="taskForm" class="space-y-3.5">
+                <input type="hidden" id="editTaskId" value="">
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">Nama Aktivitas</label>
+                    <input type="text" id="taskName" required placeholder="Contoh: Belajar Pemrograman Web"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Kategori</label>
+                        <select id="taskCategory"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="Ibadah">Ibadah</option>
+                            <option value="Belajar">Belajar</option>
+                            <option value="Bekerja">Bekerja</option>
+                            <option value="Olahraga">Olahraga</option>
+                            <option value="Hiburan">Hiburan</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Sosial">Sosial</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Tipe</label>
+                        <select id="taskType"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="Fleksibel">Fleksibel</option>
+                            <option value="Wajib">Wajib (Rutin Harian)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Target Jam</label>
+                        <input type="number" id="taskTargetHours" min="0" value="0"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Target Menit</label>
+                        <input type="number" id="taskTargetMinutes" min="0" max="59" value="0"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Mulai</label>
+                        <input type="time" id="taskStartTime"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Selesai</label>
+                        <input type="time" id="taskEndTime"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">Deskripsi</label>
+                    <textarea id="taskDesc" rows="2" placeholder="Catatan singkat aktivitas..."
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors"></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition-colors clickable-effect shadow-lg shadow-blue-600/20">Simpan
+                    Aktivitas</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====== MODAL TAMBAH / EDIT TUGAS SEKOLAH (MODERN) ====== -->
+    <div id="schoolTaskModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden transition-all duration-300 scale-95 opacity-0">
+        <div
+            class="bg-slate-950 border border-slate-800 rounded-2xl p-6 w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h3 id="schoolModalTitle" class="text-base md:text-lg font-bold text-slate-100">Tambah Tugas Sekolah
+                    </h3>
+                </div>
+                <button onclick="closeSchoolTaskModal()"
+                    class="text-slate-400 hover:text-white text-xl clickable-effect"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="schoolTaskForm" class="space-y-4">
+                <input type="hidden" id="editSchoolTaskId" value="">
+
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1.5">Mata Pelajaran <span
+                            class="text-rose-400">*</span></label>
+                    <input type="text" id="schoolSubject" required placeholder="Ketik atau pilih mata pelajaran..."
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500 transition-all">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="selectSubjectChip('Matematika')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">Matematika</button>
+                        <button type="button" onclick="selectSubjectChip('Fisika')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">Fisika</button>
+                        <button type="button" onclick="selectSubjectChip('Kimia')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">Kimia</button>
+                        <button type="button" onclick="selectSubjectChip('Biologi')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">Biologi</button>
+                        <button type="button" onclick="selectSubjectChip('B. Indonesia')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">B.
+                            Indonesia</button>
+                        <button type="button" onclick="selectSubjectChip('B. Inggris')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">B.
+                            Inggris</button>
+                        <button type="button" onclick="selectSubjectChip('Informatika')"
+                            class="subject-chip px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-blue-600/20 hover:text-blue-400 border border-slate-800 text-slate-400 transition-colors">Informatika</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1.5">Jenis Tugas</label>
+                        <select id="schoolTaskCategory"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-blue-500">
+                            <option value="PR / Latihan">📘 PR / Latihan</option>
+                            <option value="Proyek">🛠️ Proyek</option>
+                            <option value="Ulangan / Kuis">📝 Ulangan / Kuis</option>
+                            <option value="Presentasi">🎤 Presentasi</option>
+                            <option value="Praktikum">🔬 Praktikum</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1.5">Prioritas</label>
+                        <select id="schoolTaskPriority"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-blue-500">
+                            <option value="medium">🟡 Sedang</option>
+                            <option value="high">🔴 Mendesak / Tinggi</option>
+                            <option value="low">🔵 Santai / Rendah</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1.5">Judul / Materi Tugas <span
+                            class="text-rose-400">*</span></label>
+                    <input type="text" id="schoolTaskInput" required
+                        placeholder="Contoh: Mengerjakan LKS Bab 3 Halaman 42-45"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500 transition-all">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1.5">Tanggal Deadline</label>
+                        <input type="date" id="schoolDeadline"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1.5">Jam Kumpul (Opsional)</label>
+                        <input type="time" id="schoolDeadlineTime"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1.5">Catatan / Link Pengumpulan
+                        (Opsional)</label>
+                    <textarea id="schoolTaskNotes" rows="2"
+                        placeholder="Instruksi guru, kelompok, atau link Google Classroom..."
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-2.5 rounded-xl transition-all clickable-effect shadow-lg shadow-blue-600/20">
+                    Simpan Tugas Sekolah
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====== MODAL DETAIL TUGAS SEKOLAH ====== -->
+    <div id="schoolTaskDetailModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden transition-all duration-300 scale-95 opacity-0">
+        <div
+            class="bg-slate-950 border border-slate-800 rounded-2xl p-6 w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span id="detailSchoolBadgeType"
+                        class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/25">PR
+                        / Latihan</span>
+                    <span id="detailSchoolBadgePriority"
+                        class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/25">Sedang</span>
+                </div>
+                <button onclick="closeSchoolTaskDetailModal()"
+                    class="text-slate-400 hover:text-white text-xl clickable-effect"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <span class="text-[11px] font-bold text-blue-400 uppercase tracking-wider block"
+                        id="detailSchoolSubject">-</span>
+                    <h4 class="text-base md:text-lg font-bold text-slate-100 mt-1" id="detailSchoolTask">-</h4>
+                </div>
+                <div class="grid grid-cols-2 gap-3 bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase block">🗓️ Deadline</span>
+                        <p class="text-xs font-semibold text-slate-200 mt-1" id="detailSchoolDeadline">-</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase block">📌 Status</span>
+                        <p class="text-xs font-bold mt-1" id="detailSchoolStatus">-</p>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-slate-400 block mb-1">📋 Catatan Tambahan</span>
+                    <p class="text-xs text-slate-300 bg-slate-900/50 p-3 rounded-xl border border-slate-800/80 whitespace-pre-wrap"
+                        id="detailSchoolNotes">Tidak ada catatan tambahan.</p>
+                </div>
+                <div class="flex gap-2 pt-2 border-t border-slate-800">
+                    <button id="btnToggleSchoolTaskDetail"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition-colors clickable-effect text-xs">
+                        <i class="fa-regular fa-circle-check"></i> Selesai
+                    </button>
+                    <button id="btnEditSchoolTaskDetail"
+                        class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition-colors clickable-effect text-xs">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </button>
+                    <button id="btnDeleteSchoolTaskDetail"
+                        class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-xl transition-colors clickable-effect text-xs">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== MODAL SCHEDULER ====== -->
+    <div id="schedulerModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden transition-all duration-300 scale-95 opacity-0">
+        <div
+            class="bg-slate-950 border border-slate-800 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="schedModalTitle" class="text-lg font-bold text-slate-100">Buat Jadwal Baru</h3>
+                <button onclick="closeSchedulerModal()"
+                    class="text-slate-400 hover:text-white text-xl clickable-effect"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="schedulerForm" class="space-y-3.5">
+                <input type="hidden" id="editSchedId" value="">
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">Nama Kegiatan</label>
+                    <input type="text" id="schedName" required
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Tanggal</label>
+                        <input type="date" id="schedDate" required
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Jam</label>
+                        <input type="time" id="schedTime" required
+                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">Kategori</label>
+                    <select id="schedCategory"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+                        <option value="Ibadah">Ibadah</option>
+                        <option value="Belajar">Belajar</option>
+                        <option value="Bekerja">Bekerja</option>
+                        <option value="Olahraga">Olahraga</option>
+                        <option value="Hiburan">Hiburan</option>
+                        <option value="Kesehatan">Kesehatan</option>
+                        <option value="Sosial">Sosial</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">Keterangan</label>
+                    <textarea id="schedDesc" rows="2"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition-colors"></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition-colors clickable-effect shadow-lg shadow-blue-600/20">Simpan
+                    Jadwal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====== MODAL NOTES (DIARY) ====== -->
+    <div id="noteModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden transition-all duration-300 scale-95 opacity-0">
+        <div
+            class="bg-slate-950 border border-slate-800 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="noteModalTitle" class="text-lg font-bold text-slate-100">Tulis Diary Baru</h3>
+                <button onclick="closeNoteModal()" class="text-slate-400 hover:text-white text-xl clickable-effect"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="noteForm" class="space-y-3.5">
+                <input type="hidden" id="editNoteId" value="">
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">Tanggal</label>
+                    <input type="date" id="noteDate" required
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">✅ Apa yang sudah dikerjakan?</label>
+                    <textarea id="noteDone" rows="3"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors"
+                        placeholder="Tulis aktivitas yang sudah selesai..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">📈 Progress / Capaian</label>
+                    <textarea id="noteProgress" rows="3"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors"
+                        placeholder="Tulis progress yang diraih..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">🔮 Rencana ke Depan</label>
+                    <textarea id="noteFuture" rows="3"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors"
+                        placeholder="Tulis rencana selanjutnya..."></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition-colors clickable-effect shadow-lg shadow-emerald-600/20">Simpan
+                    Diary</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====== MODAL DETAIL NOTES ====== -->
+    <div id="noteDetailModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden transition-all duration-300 scale-95 opacity-0">
+        <div
+            class="bg-slate-950 border border-slate-800 rounded-2xl p-6 w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-100">📖 Detail Diary</h3>
+                <button onclick="closeNoteDetailModal()"
+                    class="text-slate-400 hover:text-white text-xl clickable-effect"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <i class="fa-solid fa-calendar-day text-emerald-400"></i>
+                    <span class="font-mono text-slate-300" id="detailNoteDate">-</span>
+                    <span class="text-xs text-slate-500 ml-auto" id="detailNoteTimestamp"></span>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-emerald-400 block">✅ Aktivitas</span>
+                    <p class="text-slate-300 mt-0.5 whitespace-pre-wrap" id="detailNoteDone">-</p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-blue-400 block">📈 Progress</span>
+                    <p class="text-slate-300 mt-0.5 whitespace-pre-wrap" id="detailNoteProgress">-</p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-purple-400 block">🔮 Rencana</span>
+                    <p class="text-slate-300 mt-0.5 whitespace-pre-wrap" id="detailNoteFuture">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== TOAST ====== -->
+    <div id="toast"
+        class="fixed bottom-20 md:bottom-5 right-5 bg-slate-900 border border-blue-500/40 text-white px-4 py-3 rounded-xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2.5 text-xs font-semibold max-w-[90vw] pointer-events-none">
+        <i class="fa-solid fa-circle-check text-blue-400 text-base"></i>
+        <span id="toastMsg">Pesan</span>
+    </div>
+
+    <!-- PENTING: supabase.js HARUS dimuat sebelum app.js, dan app.js hanya dimuat 1 kali -->
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
